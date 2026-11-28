@@ -14,7 +14,7 @@ import {
 
 import { ChartContainer, type ChartConfig } from '@/components/ui/chart';
 import { usePreferences } from '@/store/preferences';
-import type { Forecast } from '@/types/domain';
+import type { EnsembleSummary, Forecast } from '@/types/domain';
 import {
   formatDayAndDate,
   formatHour,
@@ -40,6 +40,7 @@ export type ChartView = 'hourly' | 'daily';
 const CONFIG = {
   temperature: { label: 'Temperature', color: 'var(--wx-temperature)' },
   low: { label: 'Low', color: 'var(--wx-temperature-low)' },
+  ensemble: { label: 'Ensemble range', color: 'var(--wx-temperature)' },
   apparent: { label: 'Feels like', color: 'var(--wx-apparent)' },
   humidity: { label: 'Humidity', color: 'var(--wx-humidity)' },
   wind: { label: 'Wind', color: 'var(--wx-wind)' },
@@ -55,6 +56,8 @@ interface LegendItem {
   label: string;
   isDashed?: boolean;
   isBar?: boolean;
+  /** Shaded band (ensemble range). */
+  isBand?: boolean;
 }
 
 const LEGENDS: Record<ChartView, Record<ChartMetric, LegendItem[]>> = {
@@ -114,6 +117,12 @@ function TooltipBody({ active, payload, view, metric, units, timeZone }: Tooltip
     if (metric === 'temperature') {
       lines.push(['Temperature', `${round(hour.temperature)}${units.temperature}`]);
       lines.push(['Feels like', `${round(hour.apparentTemperature)}${units.temperature}`]);
+      if (hour.ensembleRange) {
+        lines.push([
+          'Ensemble 10–90%',
+          `${round(hour.ensembleRange[0])}–${round(hour.ensembleRange[1])}${units.temperature}`,
+        ]);
+      }
     } else if (metric === 'humidity') {
       lines.push(['Humidity', `${round(hour.relativeHumidity)}%`]);
     } else if (metric === 'wind') {
@@ -171,18 +180,20 @@ function TooltipBody({ active, payload, view, metric, units, timeZone }: Tooltip
 function Legend({ items, showsPast }: { items: LegendItem[]; showsPast: boolean }) {
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      {items.map(({ key, label, isDashed, isBar }) => (
+      {items.map(({ key, label, isDashed, isBar, isBand }) => (
         <li key={key} className="flex items-center gap-1.5">
           <span
             aria-hidden
-            className={isBar ? 'size-2.5 rounded-sm' : 'h-0.5 w-4 rounded-full'}
+            className={isBar || isBand ? 'size-2.5 rounded-sm' : 'h-0.5 w-4 rounded-full'}
             style={
-              isDashed
-                ? {
-                    backgroundImage: `linear-gradient(to right, ${CONFIG[key].color} 50%, transparent 50%)`,
-                    backgroundSize: '6px 2px',
-                  }
-                : { backgroundColor: CONFIG[key].color }
+              isBand
+                ? { backgroundColor: CONFIG[key].color, opacity: 0.3 }
+                : isDashed
+                  ? {
+                      backgroundImage: `linear-gradient(to right, ${CONFIG[key].color} 50%, transparent 50%)`,
+                      backgroundSize: '6px 2px',
+                    }
+                  : { backgroundColor: CONFIG[key].color }
             }
           />
           {label}
@@ -204,19 +215,27 @@ function Legend({ items, showsPast }: { items: LegendItem[]; showsPast: boolean 
 
 interface ForecastChartProps {
   forecast: Forecast;
+  /** Ensemble summary for the uncertainty band on the hourly temperature chart. */
+  ensemble?: EnsembleSummary | null;
   view: ChartView;
   metric: ChartMetric;
   now: number;
 }
 
-export function ForecastChart({ forecast, view, metric, now }: ForecastChartProps) {
+export function ForecastChart({
+  forecast,
+  ensemble = null,
+  view,
+  metric,
+  now,
+}: ForecastChartProps) {
   const units = usePreferences((state) => state.units);
   const { timezone } = forecast.meta;
   const unitSymbols = chartUnits(units);
 
   const hourlyRows = useMemo(
-    () => (view === 'hourly' ? buildHourlyRows(forecast, units, now) : []),
-    [forecast, units, now, view],
+    () => (view === 'hourly' ? buildHourlyRows(forecast, units, now, ensemble) : []),
+    [forecast, units, now, view, ensemble],
   );
   const dailyRows = useMemo(
     () => (view === 'daily' ? buildDailyRows(forecast, units, now) : []),
@@ -258,7 +277,14 @@ export function ForecastChart({ forecast, view, metric, now }: ForecastChartProp
       : formatHour(time, timezone);
   };
 
-  const legendItems = LEGENDS[view][metric];
+  const hasEnsembleBand =
+    view === 'hourly' && metric === 'temperature' && hourlyRows.some((row) => row.ensembleRange);
+  const legendItems: LegendItem[] = hasEnsembleBand
+    ? [
+        ...LEGENDS[view][metric],
+        { key: 'ensemble', label: 'ECMWF ensemble range (10–90%)', isBand: true },
+      ]
+    : LEGENDS[view][metric];
   const description = `${view === 'hourly' ? 'Hourly' : 'Daily'} ${metric} chart for ${rows.length} ${view === 'hourly' ? 'hours' : 'days'}. Use the forecast table above for exact values.`;
 
   return (
@@ -372,6 +398,15 @@ export function ForecastChart({ forecast, view, metric, now }: ForecastChartProp
 
           {view === 'hourly' && metric === 'temperature' ? (
             <>
+              {hasEnsembleBand ? (
+                <Area
+                  dataKey="ensembleRange"
+                  stroke="none"
+                  fill="var(--color-ensemble)"
+                  fillOpacity={0.15}
+                  isAnimationActive={false}
+                />
+              ) : null}
               <Line
                 dataKey="apparentTemperature"
                 stroke="var(--color-apparent)"

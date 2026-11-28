@@ -1,4 +1,4 @@
-import type { Coordinates, DataProvider, Forecast } from '@/types/domain';
+import type { Coordinates, DataProvider, EnsembleSummary, Forecast } from '@/types/domain';
 
 export interface ForecastRequest extends Coordinates {
   /** Provider-specific model identifier; the provider's default when omitted. */
@@ -16,4 +16,6 @@ export interface RequestOptions {
 export interface WeatherProvider {
   readonly info: DataProvider;
   getForecast(request: ForecastRequest, options?: RequestOptions): Promise<Forecast>;
+  /** Ensemble summary for forecast uncertainty; optional for providers without ensembles. */
+  getEnsemble?(request: ForecastRequest): Promise<EnsembleSummary>;
 }

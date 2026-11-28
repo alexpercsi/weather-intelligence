@@ -18,7 +18,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { FORECAST_VIEWS, usePreferences, type ForecastView } from '@/store/preferences';
-import type { Forecast } from '@/types/domain';
+import type { EnsembleSummary, Forecast } from '@/types/domain';
 
 import { DailyForecast } from './DailyForecast';
 import { HourlyForecast } from './HourlyForecast';
@@ -35,10 +35,11 @@ const isChartMetric = (value: string): value is ChartMetric =>
 
 interface ForecastSectionProps {
   forecast: Forecast;
+  ensemble: EnsembleSummary | null;
   now: number;
 }
 
-export function ForecastSection({ forecast, now }: ForecastSectionProps) {
+export function ForecastSection({ forecast, ensemble, now }: ForecastSectionProps) {
   const view = usePreferences((state) => state.forecastView);
   const setView = usePreferences((state) => state.setForecastView);
   const [metric, setMetric] = useState<ChartMetric>('temperature');
@@ -104,7 +105,13 @@ export function ForecastSection({ forecast, now }: ForecastSectionProps) {
               resetKey={`${forecast.meta.fetchedAt}-${view}-${metric}`}
             >
               <Suspense fallback={<Skeleton className="h-60 w-full md:h-72" />}>
-                <ForecastChart forecast={forecast} view={view} metric={metric} now={now} />
+                <ForecastChart
+                  forecast={forecast}
+                  ensemble={ensemble}
+                  view={view}
+                  metric={metric}
+                  now={now}
+                />
               </Suspense>
             </SectionErrorBoundary>
           </section>

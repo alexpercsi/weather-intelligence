@@ -2,6 +2,7 @@ import { LocateFixed, MapPin, Search } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { EmptyState } from '@/components/common/EmptyState';
+import { InsightsSection } from '@/components/insights/InsightsSection';
 import { SectionError } from '@/components/common/SectionError';
 import { SectionErrorBoundary } from '@/components/common/SectionErrorBoundary';
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import {
 import { ForecastSection, ForecastSectionSkeleton } from '@/components/weather/ForecastSection';
 import { MetricsGrid, MetricsGridSkeleton } from '@/components/weather/MetricsGrid';
 import { useCurrentPosition } from '@/hooks/useCurrentPosition';
+import { useEnsemble } from '@/hooks/useEnsemble';
 import { useForecast } from '@/hooks/useForecast';
 import { useNow } from '@/hooks/useNow';
 import { useSelectedLocation } from '@/hooks/useSelectedLocation';
@@ -59,6 +61,8 @@ export function DashboardPage() {
   const now = useNow();
   const { location, isResolvingName } = useSelectedLocation();
   const forecastQuery = useForecast(location);
+  const ensembleQuery = useEnsemble(location, forecastQuery.data !== undefined);
+  const ensemble = ensembleQuery.data ?? null;
 
   if (!location) {
     return (
@@ -115,8 +119,16 @@ export function DashboardPage() {
           <MetricsGrid forecast={forecast} now={now} />
         </SectionErrorBoundary>
       </div>
+      <SectionErrorBoundary name="Weather insights" resetKey={location.id}>
+        <InsightsSection
+          forecast={forecast}
+          ensemble={ensemble}
+          isEnsembleLoading={ensembleQuery.isPending && ensembleQuery.fetchStatus !== 'idle'}
+          now={now}
+        />
+      </SectionErrorBoundary>
       <SectionErrorBoundary name="The forecast" resetKey={location.id}>
-        <ForecastSection forecast={forecast} now={now} />
+        <ForecastSection forecast={forecast} ensemble={ensemble} now={now} />
       </SectionErrorBoundary>
     </div>
   );

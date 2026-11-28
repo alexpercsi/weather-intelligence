@@ -153,3 +153,31 @@ export interface Forecast {
     daily: DailyVariable[];
   };
 }
+
+/** One hour of an ensemble forecast, summarised across its members. */
+export interface EnsembleHour {
+  /** Start of the hour (epoch ms). */
+  time: number;
+  /** Members with a temperature value this hour. */
+  memberCount: number;
+  /** 10th percentile of member temperatures, °C. */
+  temperatureP10: number | null;
+  temperatureMedian: number | null;
+  /** 90th percentile of member temperatures, °C. */
+  temperatureP90: number | null;
+  /** Share (0–1) of members with at least 0.1 mm of precipitation in the hour. */
+  precipitationShare: number | null;
+}
+
+/**
+ * Forecast uncertainty from an ensemble: the same model run many times with slightly different
+ * starting conditions. A narrow spread means the members agree.
+ */
+export interface EnsembleSummary {
+  provider: DataProvider;
+  model: string;
+  modelLabel: string;
+  memberCount: number;
+  fetchedAt: number;
+  hourly: EnsembleHour[];
+}

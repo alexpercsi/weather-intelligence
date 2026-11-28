@@ -36,6 +36,12 @@ README.md for the overview and DEPLOY.md for hosting.
   fetched with CORS. The weather layer plugin is pinned exactly; check its changelog before upgrading.
 - **Security headers.** Defined once in `deploy/securityHeaders.ts`; `vite preview` (and so the
   e2e tests) serves them, and a unit test checks `deploy/nginx/weather.conf` matches.
+- **Insights.** Rules live in `src/insights/engine/rules/`; each returns an `Insight` or null and
+  never guesses. Text uses typed `{placeholders}` (canonical units) that `render.ts` formats in the
+  user's units. Give a cause only when the data shows a driver; mark pattern interpretations
+  (air masses, fronts, pressure systems) `isInference: true`. Wording follows confidence
+  ("expected" / "likely" / "possible"). Any LLM provider must only rephrase rule output (see
+  `src/insights/providers/ExplanationProvider.ts`).
 - **Theme.** Colours come from CSS variables in `src/index.css`. Accent colours only affect UI
   chrome; weather data colours (charts, map scales) are fixed per variable. If you change surface
   or accent colours, keep `src/theme/tokens.ts` in sync; the contrast tests enforce WCAG AA.

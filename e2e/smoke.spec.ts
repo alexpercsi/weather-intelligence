@@ -88,3 +88,16 @@ test('pressing Enter picks the first suggestion, not a full search', async ({ pa
   await expect(page.getByRole('heading', { level: 1, name: 'Cluj-Napoca' })).toBeVisible();
   expect(calls.nominatim).toBe(0);
 });
+
+test('insights explain the forecast with evidence and labelled confidence', async ({ page }) => {
+  await mockApis(page);
+  await page.goto(CLUJ.query);
+  const insights = page.getByRole('region', { name: 'Why this forecast?' });
+  await expect(insights).toBeVisible();
+  const firstCard = insights.getByRole('listitem').first();
+  await expect(firstCard).toBeVisible();
+  await expect(firstCard.getByText(/confidence/)).toBeVisible();
+  await firstCard.getByText(/^Based on \d+ forecast value/).click();
+  await expect(firstCard.getByRole('definition').first()).toBeVisible();
+  await expect(insights.getByText(/ECMWF IFS ensemble \(0\.25°\), 51/)).toBeVisible();
+});

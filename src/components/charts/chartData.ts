@@ -1,4 +1,4 @@
-import type { Forecast } from '@/types/domain';
+import type { EnsembleSummary, Forecast } from '@/types/domain';
 import { chartHours, upcomingDays } from '@/utils/forecast';
 import {
   UNIT_SYMBOLS,
@@ -29,6 +29,8 @@ export interface HourlyChartRow {
   windDirection: number | null;
   precipitationProbability: number | null;
   precipitation: number | null;
+  /** 10th–90th percentile of ensemble temperatures, when ensemble data is available. */
+  ensembleRange: [number, number] | null;
 }
 
 export interface DailyChartRow {
@@ -70,9 +72,11 @@ export function buildHourlyRows(
   forecast: Forecast,
   units: UnitPreferences,
   now: number,
+  ensemble: EnsembleSummary | null = null,
 ): HourlyChartRow[] {
   const toTemperature = (value: number) => convertTemperature(value, units.temperature);
   const toWind = (value: number) => convertWindSpeed(value, units.windSpeed);
+  const ensembleByTime = new Map(ensemble?.hourly.map((hour) => [hour.time, hour]));
   return chartHours(forecast.hourly, now, PAST_HOURS, AHEAD_HOURS).map((hour) => ({
     time: hour.time,
     isPast: hour.time + 3_600_000 <= now,
@@ -86,6 +90,13 @@ export function buildHourlyRows(
     precipitation: map(hour.precipitation, (value) =>
       convertPrecipitation(value, units.precipitation),
     ),
+    ensembleRange: (() => {
+      const member = ensembleByTime.get(hour.time);
+      return range(
+        map(member?.temperatureP10 ?? null, toTemperature),
+        map(member?.temperatureP90 ?? null, toTemperature),
+      );
+    })(),
   }));
 }
 

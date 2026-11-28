@@ -2,6 +2,7 @@ import { openMeteoLimit } from '@/services/http/concurrency';
 import { fetchJson } from '@/services/http/fetchJson';
 
 import type { WeatherProvider } from '../types';
+import { fetchEnsemble } from './ensemble';
 import { OPEN_METEO_PROVIDER, mapForecastResponse } from './mapper';
 import { DEFAULT_MODEL, buildForecastUrl } from './params';
 
@@ -15,4 +16,6 @@ export const openMeteoProvider: WeatherProvider = {
       fetchedAt: Date.now(),
     });
   },
+
+  getEnsemble: fetchEnsemble,
 };

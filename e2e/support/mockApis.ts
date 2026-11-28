@@ -53,6 +53,9 @@ export async function mockApis(page: Page, options: MockOptions = {}): Promise<A
     }
     return json(route, forecastFixture);
   });
+  await page.route('https://ensemble-api.open-meteo.com/**', (route) =>
+    json(route, fixture('open-meteo-ensemble-cluj.json')),
+  );
   await page.route('https://geocoding-api.open-meteo.com/**', (route) => {
     calls.suggestions += 1;
     return json(route, fixture('open-meteo-geocoding-cluj.json'));

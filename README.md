@@ -12,8 +12,9 @@ keyless public data sources.
   the browser.
 
 **Status:** under construction. Done: foundation, weather data (search, current conditions,
-hourly and 7-day forecasts, charts) and the weather map (temperature, wind and humidity layers
-from ECMWF model data). Next: weather insights.
+hourly and 7-day forecasts, charts), the weather map (temperature, wind and humidity layers from
+ECMWF model data) and weather insights (rule-based explanations with ensemble uncertainty). Next:
+customisation (default location, saved places) and polish.
 
 > Forecasts are computer model predictions and can be wrong. Do not rely on them for
 > safety-critical decisions.
