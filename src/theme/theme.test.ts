@@ -30,8 +30,10 @@ describe('accent presets', () => {
 
 describe('surface tokens', () => {
   it.each(['light', 'dark'] as const)('%s body and muted text meet WCAG AA', (mode) => {
-    const { background, card, foreground, mutedForeground } = SURFACES[mode];
+    const { background, card, foreground, mutedForeground, warning } = SURFACES[mode];
     expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
+    expect(contrastRatio(warning, background)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
+    expect(contrastRatio(warning, card)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
     expect(contrastRatio(mutedForeground, background)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
     expect(contrastRatio(mutedForeground, card)).toBeGreaterThanOrEqual(WCAG_AA_TEXT);
   });
@@ -45,8 +47,9 @@ describe('surface tokens', () => {
     const cssVariables = { light: block(':root'), dark: block('.dark') };
 
     for (const mode of ['light', 'dark'] as const) {
-      const { background, card, foreground, mutedForeground } = SURFACES[mode];
+      const { background, card, foreground, mutedForeground, warning } = SURFACES[mode];
       expect(cssVariables[mode]).toContain(`--background: ${formatOklch(background)};`);
+      expect(cssVariables[mode]).toContain(`--warning: ${formatOklch(warning)};`);
       expect(cssVariables[mode]).toContain(`--card: ${formatOklch(card)};`);
       expect(cssVariables[mode]).toContain(`--foreground: ${formatOklch(foreground)};`);
       expect(cssVariables[mode]).toContain(`--muted-foreground: ${formatOklch(mutedForeground)};`);

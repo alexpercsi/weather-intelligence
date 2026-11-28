@@ -1,11 +1,15 @@
-import { NavLink } from 'react-router';
+import { NavLink, useSearchParams } from 'react-router';
 
 import { cn } from '@/lib/utils';
+import { pickLocationSearch } from '@/utils/locationParams';
 
 import { NAV_ITEMS } from './navItems';
 
 /** Bottom navigation on small screens, where the header nav is hidden. */
 export function MobileTabBar() {
+  const [searchParams] = useSearchParams();
+  const locationSearch = pickLocationSearch(searchParams);
+
   return (
     <nav
       aria-label="Primary"
@@ -15,7 +19,7 @@ export function MobileTabBar() {
         {NAV_ITEMS.map(({ to, label, icon: Icon, isEnd }) => (
           <li key={to}>
             <NavLink
-              to={to}
+              to={{ pathname: to, search: locationSearch }}
               end={isEnd}
               className={({ isActive }) =>
                 cn(

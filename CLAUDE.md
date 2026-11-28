@@ -8,6 +8,8 @@ README.md for the overview and DEPLOY.md for hosting.
 
 - `npm run dev` / `npm run build` / `npm run preview`
 - `npm run check`: typecheck, lint, prettier check and unit tests. Run before every commit.
+- `npm run test:e2e`: Playwright smoke tests on the production build; all APIs are route-mocked
+  with recorded responses in `src/test/fixtures/`.
 - `npx shadcn@4.23.1 add <component>` to add shadcn/ui components (style `radix-vega`).
 
 ## Architecture rules
@@ -22,6 +24,10 @@ README.md for the overview and DEPLOY.md for hosting.
 - **Labels.** Open-Meteo "current" values are model estimates, not observations; label them that
   way. Keep forecast uncertainty (from ensemble data) separate from the app's own insight
   confidence.
+- **Open-Meteo limits.** The free API answers bursts of parallel requests from one IP with 429
+  "Too many concurrent requests". Route every Open-Meteo call through `openMeteoLimit`
+  (`src/services/http/concurrency.ts`), and don't pass the abort signal to forecast queries
+  (React StrictMode would abort and re-send them).
 - **Nominatim policy.** Never call Nominatim for type-ahead; use Open-Meteo geocoding. Nominatim is
   only for explicit searches and reverse geocoding, always through the `/nominatim/` path.
 - **Theme.** Colours come from CSS variables in `src/index.css`. Accent colours only affect UI

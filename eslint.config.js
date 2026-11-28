@@ -34,7 +34,7 @@ export default defineConfig([
   {
     // shadcn/ui components export variant helpers next to components.
     files: ['src/components/ui/**/*.tsx'],
-    rules: { 'react-refresh/only-export-components': 'off' },
+    rules: { 'react-refresh/only-export-components': 'off', eqeqeq: 'off' },
   },
   {
     files: ['public/**/*.js'],

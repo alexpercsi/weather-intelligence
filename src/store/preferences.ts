@@ -61,7 +61,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function sanitizeLocation(value: unknown): GeoLocation | null {
+/** Validates a stored location; null when anything essential is missing or out of range. */
+export function sanitizeLocation(value: unknown): GeoLocation | null {
   if (!isRecord(value)) return null;
   const { id, name, latitude, longitude } = value;
   if (typeof id !== 'string' || typeof name !== 'string') return null;

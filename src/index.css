@@ -25,6 +25,7 @@
   --color-input: var(--input);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-warning: var(--warning);
   --color-accent-foreground: var(--accent-foreground);
   --color-accent: var(--accent);
   --color-muted-foreground: var(--muted-foreground);
@@ -50,7 +51,7 @@
 
 /*
  * Surface and text colours. background, card, foreground and muted-foreground are mirrored in
- * src/theme/tokens.ts for contrast tests; tokens.test.ts fails if they drift apart.
+ * src/theme/tokens.ts for contrast tests; theme.test.ts fails if they drift apart.
  * --primary, --primary-foreground and --ring are overwritten at runtime from the selected accent
  * (src/theme/accents.ts); the values here are the default "sky" accent.
  */
@@ -70,6 +71,7 @@
   --accent: oklch(0.95 0.012 250);
   --accent-foreground: oklch(0.25 0.02 255);
   --destructive: oklch(0.577 0.245 27.325);
+  --warning: oklch(0.52 0.12 65);
   --border: oklch(0.91 0.008 250);
   --input: oklch(0.91 0.008 250);
   --ring: oklch(0.5 0.13 240);
@@ -90,6 +92,18 @@
 
   --glass-alpha: 72%;
   --backdrop-glow: 14%;
+
+  /* Weather data colours: fixed per variable (never follow the accent), shared by charts,
+     legends and metric tiles so a variable always looks the same everywhere. */
+  --wx-temperature: oklch(0.62 0.19 35);
+  --wx-temperature-low: oklch(0.56 0.13 245);
+  --wx-apparent: oklch(0.66 0.15 70);
+  --wx-humidity: oklch(0.58 0.11 205);
+  --wx-wind: oklch(0.56 0.13 155);
+  --wx-gusts: oklch(0.7 0.09 155);
+  --wx-precip-probability: oklch(0.6 0.14 255);
+  --wx-precip: oklch(0.45 0.15 268);
+  --wx-past: oklch(0.5 0.02 255 / 7%);
 }
 
 .dark {
@@ -108,6 +122,7 @@
   --accent: oklch(0.29 0.025 255);
   --accent-foreground: oklch(0.96 0.005 255);
   --destructive: oklch(0.704 0.191 22.216);
+  --warning: oklch(0.83 0.13 80);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.8 0.11 230);
@@ -127,6 +142,16 @@
 
   --glass-alpha: 68%;
   --backdrop-glow: 18%;
+
+  --wx-temperature: oklch(0.74 0.16 40);
+  --wx-temperature-low: oklch(0.74 0.11 240);
+  --wx-apparent: oklch(0.82 0.13 78);
+  --wx-humidity: oklch(0.76 0.1 205);
+  --wx-wind: oklch(0.76 0.14 155);
+  --wx-gusts: oklch(0.62 0.09 155);
+  --wx-precip-probability: oklch(0.74 0.12 255);
+  --wx-precip: oklch(0.62 0.14 268);
+  --wx-past: oklch(1 0 0 / 5%);
 }
 
 /* Frosted card surface. Falls back to a solid card colour where backdrop-filter is unsupported. */

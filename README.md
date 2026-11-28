@@ -11,8 +11,9 @@ keyless public data sources.
 - **Customisation:** light, dark and system themes, accent colours and measurement units, saved in
   the browser.
 
-**Status:** under construction. Phase 1 (foundation: layout, themes, settings, deployment
-setup) is done; forecasts, the map and insights are being built next.
+**Status:** under construction. Done: foundation (layout, themes, settings, deployment setup)
+and weather data (search, current conditions, hourly and 7-day forecasts, charts). Next: the
+weather map, then insights.
 
 > Forecasts are computer model predictions and can be wrong. Do not rely on them for
 > safety-critical decisions.
@@ -25,6 +26,7 @@ Requires Node 24 (see `.nvmrc`).
 npm install
 npm run dev          # http://localhost:5173
 npm run check        # typecheck, lint, format check, unit tests
+npm run test:e2e     # Playwright smoke tests (APIs mocked with recorded responses)
 npm run build        # production build in dist/
 ```
 

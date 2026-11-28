@@ -21,6 +21,10 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
+    build: {
+      // Keep SVG weather icons as separate, long-cached files instead of base64 in the JS bundle.
+      assetsInlineLimit: (filePath: string) => (filePath.endsWith('.svg') ? false : undefined),
+    },
     server: {
       proxy: {
         '/nominatim': {
