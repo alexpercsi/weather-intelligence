@@ -1,0 +1,43 @@
+# Weather Intelligence
+
+Static React SPA (Vite) showing forecasts, weather maps and rule-based forecast explanations.
+No backend: the browser calls Open-Meteo directly; nginx on the VPS proxies Nominatim. See
+README.md for the overview and DEPLOY.md for hosting.
+
+## Commands
+
+- `npm run dev` / `npm run build` / `npm run preview`
+- `npm run check`: typecheck, lint, prettier check and unit tests. Run before every commit.
+- `npx shadcn@4.23.1 add <component>` to add shadcn/ui components (style `radix-vega`).
+
+## Architecture rules
+
+- **Data integrity.** Every weather value shown must come from an API response. Never hard-code,
+  simulate or interpolate weather values for display. Missing variables render as "Not available",
+  never as a placeholder number. Recorded API responses are allowed only as test fixtures.
+- **Provider boundary.** UI components use only the types in `src/types/domain.ts`. Provider
+  response shapes stay inside `src/services/<area>/<provider>/` and are mapped to domain types there.
+- **Units.** Data is stored in canonical metric (°C, km/h, hPa, mm, m) and converted only for
+  display (`src/utils/units.ts`). Every displayed value carries its unit.
+- **Labels.** Open-Meteo "current" values are model estimates, not observations; label them that
+  way. Keep forecast uncertainty (from ensemble data) separate from the app's own insight
+  confidence.
+- **Nominatim policy.** Never call Nominatim for type-ahead; use Open-Meteo geocoding. Nominatim is
+  only for explicit searches and reverse geocoding, always through the `/nominatim/` path.
+- **Theme.** Colours come from CSS variables in `src/index.css`. Accent colours only affect UI
+  chrome; weather data colours (charts, map scales) are fixed per variable. If you change surface
+  or accent colours, keep `src/theme/tokens.ts` in sync; the contrast tests enforce WCAG AA.
+
+## Code style
+
+Carried over from the koggie frontend style guide:
+
+- Tailwind for styling with theme colours from CSS variables (no hard-coded colours) and `dark:`
+  support. No inline styles except for dynamic values.
+- Use shadcn components from `src/components/ui` and lucide icons.
+- Hooks in the order: state, refs, effects, memos, callbacks. Return early for loading, error and
+  empty states.
+- `interface` for props, `type` for data models, no `any`.
+- Booleans start with `is`/`has`/`should`/`can`; constants are SCREAMING_SNAKE_CASE.
+- Prettier: single quotes, trailing commas, print width 100.
+- Conventional Commits (`feat(map): …`, `fix(search): …`).
