@@ -5,6 +5,7 @@ import { CurrentLocationButton } from '@/components/search/CurrentLocationButton
 import { LocationSearch } from '@/components/search/LocationSearch';
 import { Button } from '@/components/ui/button';
 import { APP_NAME } from '@/config/app';
+import { prefetchMapPage } from '@/hooks/useMapModelRun';
 import { cn } from '@/lib/utils';
 import { pickLocationSearch } from '@/utils/locationParams';
 
@@ -36,6 +37,8 @@ export function Header() {
               key={to}
               to={{ pathname: to, search: locationSearch }}
               end={isEnd}
+              onPointerEnter={to === '/map' ? prefetchMapPage : undefined}
+              onFocus={to === '/map' ? prefetchMapPage : undefined}
               className={({ isActive }) =>
                 cn(
                   'rounded-lg px-3 py-1.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',

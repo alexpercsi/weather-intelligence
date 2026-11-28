@@ -11,9 +11,9 @@ keyless public data sources.
 - **Customisation:** light, dark and system themes, accent colours and measurement units, saved in
   the browser.
 
-**Status:** under construction. Done: foundation (layout, themes, settings, deployment setup)
-and weather data (search, current conditions, hourly and 7-day forecasts, charts). Next: the
-weather map, then insights.
+**Status:** under construction. Done: foundation, weather data (search, current conditions,
+hourly and 7-day forecasts, charts) and the weather map (temperature, wind and humidity layers
+from ECMWF model data). Next: weather insights.
 
 > Forecasts are computer model predictions and can be wrong. Do not rely on them for
 > safety-critical decisions.
@@ -40,11 +40,12 @@ Zustand, Recharts, MapLibre GL with Open-Meteo's weather map layer, Vitest and P
 
 ## Data sources
 
-| Source                                  | Used for                                                  | Terms                                                                                                                                                                      |
-| --------------------------------------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Open-Meteo](https://open-meteo.com/)   | Forecasts, ensembles, map layers, type-ahead place search | Free for non-commercial use, [CC BY 4.0](https://open-meteo.com/en/terms)                                                                                                  |
-| [Nominatim](https://nominatim.org/)     | Full place search and reverse geocoding                   | [Usage policy](https://operations.osmfoundation.org/policies/nominatim/): max 1 request/s for the whole app, no autocomplete, identifying User-Agent, caching, attribution |
-| [OpenFreeMap](https://openfreemap.org/) | Base map tiles                                            | Free, no key; © OpenMapTiles, data © OpenStreetMap contributors                                                                                                            |
+| Source                                  | Used for                                                                                                                        | Terms                                                                                                                                                                      |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Open-Meteo](https://open-meteo.com/)   | Forecasts, ensembles, map layers, type-ahead place search                                                                       | Free for non-commercial use, [CC BY 4.0](https://open-meteo.com/en/terms)                                                                                                  |
+| [Nominatim](https://nominatim.org/)     | Full place search and reverse geocoding                                                                                         | [Usage policy](https://operations.osmfoundation.org/policies/nominatim/): max 1 request/s for the whole app, no autocomplete, identifying User-Agent, caching, attribution |
+| Open-Meteo `.om` files on AWS S3        | Weather map layers (ECMWF IFS 9 km), drawn by [`@openmeteo/weather-map-layer`](https://github.com/open-meteo/weather-map-layer) | Model data © ECMWF, CC BY 4.0                                                                                                                                              |
+| [OpenFreeMap](https://openfreemap.org/) | Base map tiles                                                                                                                  | Free, no key; © OpenMapTiles, data © OpenStreetMap contributors                                                                                                            |
 
 All weather values shown in the app come from these APIs. Nothing is simulated or hard-coded.
 

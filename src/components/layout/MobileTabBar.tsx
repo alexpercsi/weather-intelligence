@@ -1,5 +1,6 @@
 import { NavLink, useSearchParams } from 'react-router';
 
+import { prefetchMapPage } from '@/hooks/useMapModelRun';
 import { cn } from '@/lib/utils';
 import { pickLocationSearch } from '@/utils/locationParams';
 
@@ -21,6 +22,8 @@ export function MobileTabBar() {
             <NavLink
               to={{ pathname: to, search: locationSearch }}
               end={isEnd}
+              onPointerEnter={to === '/map' ? prefetchMapPage : undefined}
+              onFocus={to === '/map' ? prefetchMapPage : undefined}
               className={({ isActive }) =>
                 cn(
                   'flex flex-col items-center gap-1 py-2 text-xs font-medium text-muted-foreground transition-colors',

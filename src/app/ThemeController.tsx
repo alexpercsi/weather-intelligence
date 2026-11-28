@@ -1,17 +1,14 @@
 import { useEffect, useRef } from 'react';
 
-import { useSystemPrefersDark } from '@/hooks/useSystemPrefersDark';
+import { useResolvedTheme } from '@/hooks/useResolvedTheme';
 import { usePreferences } from '@/store/preferences';
-import { applyTheme, resolveTheme, withThemeTransition } from '@/theme/theme';
+import { applyTheme, withThemeTransition } from '@/theme/theme';
 
 /** Keeps the document root in sync with the theme mode, OS preference and accent. */
 export function ThemeController() {
-  const themeMode = usePreferences((state) => state.themeMode);
   const accent = usePreferences((state) => state.accent);
-  const prefersDark = useSystemPrefersDark();
+  const resolved = useResolvedTheme();
   const isFirstApply = useRef(true);
-
-  const resolved = resolveTheme(themeMode, prefersDark);
 
   useEffect(() => {
     const root = document.documentElement;

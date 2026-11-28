@@ -19,6 +19,7 @@
   "dependencies": {
     "@bybas/weather-icons": "^2.0.0",
     "@fontsource-variable/inter": "^5.3.0",
+    "@openmeteo/weather-map-layer": "0.3.2",
     "@tanstack/query-sync-storage-persister": "^5.108.4",
     "@tanstack/react-query": "^5.108.4",
     "@tanstack/react-query-persist-client": "^5.108.4",
@@ -26,6 +27,7 @@
     "cmdk": "^1.1.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.83.0",
+    "maplibre-gl": "^6.20.0",
     "radix-ui": "^1.8.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

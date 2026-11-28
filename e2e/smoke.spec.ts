@@ -9,7 +9,10 @@ test('search for a place and see its forecast', async ({ page }) => {
 
   await page.getByRole('button', { name: 'Search places' }).first().click();
   await page.getByRole('dialog').getByRole('combobox').fill('Cluj');
-  await page.getByRole('option', { name: /Cluj-Napoca/ }).click();
+  await page
+    .getByRole('option', { name: /Cluj-Napoca/ })
+    .first()
+    .click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'Cluj-Napoca' })).toBeVisible();
   await expect(page.getByText('Now · model estimate')).toBeVisible();

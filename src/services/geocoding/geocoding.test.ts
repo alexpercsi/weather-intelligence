@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import geocodingFixture from '@/test/fixtures/open-meteo-geocoding-cluj.json';
 import reverseFixture from '@/test/fixtures/nominatim-reverse.json';
 import searchFixture from '@/test/fixtures/nominatim-search.json';
 
@@ -13,22 +14,11 @@ afterEach(() => {
 });
 
 describe('Open-Meteo geocoding mapping', () => {
-  it('maps a documented result', () => {
-    expect(
-      mapOpenMeteoPlace({
-        id: 681290,
-        name: 'Cluj-Napoca',
-        latitude: 46.76667,
-        longitude: 23.6,
-        country_code: 'RO',
-        country: 'Romania',
-        admin1: 'Cluj',
-        timezone: 'Europe/Bucharest',
-      }),
-    ).toEqual({
+  it('maps a recorded result', () => {
+    expect(mapOpenMeteoPlace(geocodingFixture.results[0])).toEqual({
       id: 'open-meteo:681290',
       name: 'Cluj-Napoca',
-      region: 'Cluj',
+      region: 'Cluj County',
       country: 'Romania',
       countryCode: 'RO',
       latitude: 46.76667,

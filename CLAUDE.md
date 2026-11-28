@@ -30,6 +30,12 @@ README.md for the overview and DEPLOY.md for hosting.
   (React StrictMode would abort and re-send them).
 - **Nominatim policy.** Never call Nominatim for type-ahead; use Open-Meteo geocoding. Nominatim is
   only for explicit searches and reverse geocoding, always through the `/nominatim/` path.
+- **Map.** MapLibre's worker is bundled via `maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url` and
+  set with `setWorkerUrl` (its default lookup breaks once bundled). The page is cross-origin
+  isolated (COOP/COEP, see `deploy/securityHeaders.ts`), so every new cross-origin resource must be
+  fetched with CORS. The weather layer plugin is pinned exactly; check its changelog before upgrading.
+- **Security headers.** Defined once in `deploy/securityHeaders.ts`; `vite preview` (and so the
+  e2e tests) serves them, and a unit test checks `deploy/nginx/weather.conf` matches.
 - **Theme.** Colours come from CSS variables in `src/index.css`. Accent colours only affect UI
   chrome; weather data colours (charts, map scales) are fixed per variable. If you change surface
   or accent colours, keep `src/theme/tokens.ts` in sync; the contrast tests enforce WCAG AA.
