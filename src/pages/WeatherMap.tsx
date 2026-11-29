@@ -1,4 +1,6 @@
 import { CloudAlert, LoaderCircle } from 'lucide-react';
+
+import { PageTitle } from '@/components/common/PageTitle';
 import { useCallback, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router';
 
@@ -98,6 +100,7 @@ export function WeatherMapPage() {
 
   return (
     <div className="relative flex-1 overflow-hidden">
+      <PageTitle title={selectedPoint ? `Weather map · ${selectedPoint.name}` : 'Weather map'} />
       <h1 className="sr-only">Weather map</h1>
       <WeatherMapView
         theme={theme}

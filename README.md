@@ -11,10 +11,9 @@ keyless public data sources.
 - **Customisation:** light, dark and system themes, accent colours and measurement units, saved in
   the browser.
 
-**Status:** under construction. Done: foundation, weather data (search, current conditions,
-hourly and 7-day forecasts, charts), the weather map (temperature, wind and humidity layers from
-ECMWF model data) and weather insights (rule-based explanations with ensemble uncertainty). Next:
-customisation (default location, saved places) and polish.
+**Status:** feature-complete for the first version: place search, current conditions, hourly
+and 7-day forecasts with charts, the weather map, "Why this forecast?" insights with ensemble
+uncertainty, themes, units, saved places and a default location. Not yet deployed.
 
 > Forecasts are computer model predictions and can be wrong. Do not rely on them for
 > safety-critical decisions.
@@ -27,7 +26,7 @@ Requires Node 24 (see `.nvmrc`).
 npm install
 npm run dev          # http://localhost:5173
 npm run check        # typecheck, lint, format check, unit tests
-npm run test:e2e     # Playwright smoke tests (APIs mocked with recorded responses)
+npm run test:e2e     # Playwright smoke, map, places and accessibility (axe) tests; APIs mocked
 npm run build        # production build in dist/
 ```
 

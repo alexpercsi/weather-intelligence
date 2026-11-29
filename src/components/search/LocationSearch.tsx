@@ -1,4 +1,4 @@
-import { Clock, Globe, LoaderCircle, LocateFixed, MapPin, Search, X } from 'lucide-react';
+import { Clock, Globe, LoaderCircle, LocateFixed, MapPin, Search, Star, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -17,23 +17,24 @@ import { useFullPlaceSearch, usePlaceSuggestions } from '@/hooks/usePlaceSearch'
 import { useSelectedLocation } from '@/hooks/useSelectedLocation';
 import { describeError } from '@/services/http/errors';
 import { useRecentLocations } from '@/store/recentLocations';
+import { useSavedLocations } from '@/store/savedLocations';
 import { useSearchDialog } from '@/store/searchDialog';
 import type { GeoLocation } from '@/types/domain';
-
-function placeDetail(place: GeoLocation): string {
-  return [place.region, place.country].filter(Boolean).join(', ');
-}
+import { isSamePlace, placeDetail } from '@/utils/places';
 
 function PlaceItem({
   place,
   icon: Icon,
   onSelect,
   onRemove,
+  removeLabel = 'recent places',
 }: {
   place: GeoLocation;
   icon: typeof MapPin;
   onSelect: (place: GeoLocation) => void;
   onRemove?: (place: GeoLocation) => void;
+  /** Where the remove button removes the place from, for its label. */
+  removeLabel?: string;
 }) {
   const detail = placeDetail(place);
   return (
@@ -46,7 +47,7 @@ function PlaceItem({
       {onRemove ? (
         <button
           type="button"
-          aria-label={`Remove ${place.name} from recent places`}
+          aria-label={`Remove ${place.name} from ${removeLabel}`}
           className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
           onClick={(event) => {
             event.stopPropagation();
@@ -85,7 +86,10 @@ export function LocationSearch({ className }: LocationSearchProps) {
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
 
   const { selectLocation } = useSelectedLocation();
-  const recent = useRecentLocations((state) => state.recent);
+  const saved = useSavedLocations((state) => state.saved);
+  const removeSaved = useSavedLocations((state) => state.removeSaved);
+  const allRecent = useRecentLocations((state) => state.recent);
+  const recent = allRecent.filter((place) => !saved.some((item) => isSamePlace(item, place)));
   const removeRecent = useRecentLocations((state) => state.removeRecent);
   const { isLocating, locate } = useCurrentPosition();
   const suggestions = usePlaceSuggestions(query);
@@ -154,17 +158,16 @@ export function LocationSearch({ className }: LocationSearchProps) {
 
   return (
     <>
-      <Button
-        variant="outline"
-        onClick={openDialog}
-        aria-label="Search places"
-        className={className}
-      >
+      {/* The visible text is the accessible name (screen-reader only below lg). */}
+      <Button variant="outline" onClick={openDialog} className={className}>
         <Search aria-hidden className="size-4" />
-        <span className="hidden flex-1 text-left font-normal text-muted-foreground lg:inline">
+        <span className="sr-only flex-1 text-left font-normal text-muted-foreground lg:not-sr-only">
           Search city or place…
         </span>
-        <kbd className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground lg:inline">
+        <kbd
+          aria-hidden
+          className="hidden rounded border bg-muted px-1.5 font-mono text-[10px] text-muted-foreground lg:inline"
+        >
           /
         </kbd>
       </Button>
@@ -201,6 +204,20 @@ export function LocationSearch({ className }: LocationSearchProps) {
                       Use my current location
                     </CommandItem>
                   </CommandGroup>
+                  {saved.length > 0 ? (
+                    <CommandGroup heading="Saved">
+                      {saved.map((place) => (
+                        <PlaceItem
+                          key={place.id}
+                          place={place}
+                          icon={Star}
+                          onSelect={choose}
+                          onRemove={(item) => removeSaved(item.id)}
+                          removeLabel="saved places"
+                        />
+                      ))}
+                    </CommandGroup>
+                  ) : null}
                   {recent.length > 0 ? (
                     <CommandGroup heading="Recent">
                       {recent.map((place) => (

@@ -7,7 +7,10 @@ test('search for a place and see its forecast', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Choose a location' })).toBeVisible();
 
-  await page.getByRole('button', { name: 'Search places' }).first().click();
+  await page
+    .getByRole('button', { name: /Search (city or place|places)/ })
+    .first()
+    .click();
   await page.getByRole('dialog').getByRole('combobox').fill('Cluj');
   await page
     .getByRole('option', { name: /Cluj-Napoca/ })
@@ -25,7 +28,10 @@ test('search for a place and see its forecast', async ({ page }) => {
 test('full search uses Nominatim only on request', async ({ page }) => {
   const calls = await mockApis(page);
   await page.goto('/');
-  await page.getByRole('button', { name: 'Search places' }).first().click();
+  await page
+    .getByRole('button', { name: /Search (city or place|places)/ })
+    .first()
+    .click();
   await page.getByRole('dialog').getByRole('combobox').fill('Cluj-Napoca');
   await expect(page.getByRole('option', { name: /Cluj-Napoca/ }).first()).toBeVisible();
   expect(calls.nominatim).toBe(0);
@@ -100,4 +106,24 @@ test('insights explain the forecast with evidence and labelled confidence', asyn
   await firstCard.getByText(/^Based on \d+ forecast value/).click();
   await expect(firstCard.getByRole('definition').first()).toBeVisible();
   await expect(insights.getByText(/ECMWF IFS ensemble \(0\.25°\), 51/)).toBeVisible();
+});
+
+test('when refreshing fails, the saved forecast stays visible and is flagged', async ({ page }) => {
+  await mockApis(page);
+  await page.goto(CLUJ.query);
+  await expect(page.getByText('3°C').first()).toBeVisible();
+  // The query cache is written to localStorage shortly after data arrives.
+  await page.waitForFunction(() => localStorage.getItem('wi:query-cache')?.includes('forecast'));
+
+  // Later, the forecast service is unreachable.
+  await page.clock.fastForward('15:00');
+  await page.unroute('https://api.open-meteo.com/v1/forecast**');
+  await page.route('https://api.open-meteo.com/v1/forecast**', (route) => route.abort('failed'));
+  await page.reload();
+
+  await expect(page.getByRole('heading', { level: 1, name: 'Cluj-Napoca' })).toBeVisible();
+  await expect(page.getByText('3°C').first()).toBeVisible();
+  await expect(page.getByText('Not refreshed: showing saved data')).toBeVisible({
+    timeout: 20_000,
+  });
 });

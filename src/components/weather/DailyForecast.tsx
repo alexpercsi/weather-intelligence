@@ -81,10 +81,13 @@ export function DailyForecast({ forecast, now }: DailyForecastProps) {
             <span className="hidden truncate text-sm md:block">{condition.label}</span>
             <span
               className="flex items-center gap-1 text-sm tabular-nums"
-              style={{ color: 'var(--wx-precip-probability)' }}
               title="Highest chance of precipitation during the day"
             >
-              <Droplet aria-hidden className="size-3.5" />
+              <Droplet
+                aria-hidden
+                className="size-3.5"
+                style={{ color: 'var(--wx-precip-probability)' }}
+              />
               {day.precipitationProbabilityMax !== null ? (
                 `${Math.round(day.precipitationProbabilityMax)}%`
               ) : (

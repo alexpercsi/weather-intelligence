@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { GeoLocation } from '@/types/domain';
+import { isSamePlace } from '@/utils/places';
 
 import { sanitizeLocation } from './preferences';
 
@@ -12,14 +13,6 @@ interface RecentLocationsState {
   addRecent: (location: GeoLocation) => void;
   removeRecent: (id: string) => void;
   clearRecent: () => void;
-}
-
-/** Same place if the ids match or the coordinates are within ~1 km. */
-function isSamePlace(a: GeoLocation, b: GeoLocation): boolean {
-  return (
-    a.id === b.id ||
-    (Math.abs(a.latitude - b.latitude) < 0.01 && Math.abs(a.longitude - b.longitude) < 0.01)
-  );
 }
 
 /** Recently viewed locations (most recent first), offered in search and used as a fallback. */

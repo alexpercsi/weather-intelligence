@@ -2,12 +2,14 @@ import { Check, RotateCcw } from 'lucide-react';
 import { RadioGroup as RadioGroupPrimitive } from 'radix-ui';
 import type { ReactNode } from 'react';
 
+import { PageTitle } from '@/components/common/PageTitle';
 import { THEME_OPTIONS } from '@/components/layout/themeOptions';
+import { PlacesSettings } from '@/components/settings/PlacesSettings';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
-import { usePreferences } from '@/store/preferences';
+import { FORECAST_VIEWS, usePreferences, type ForecastView } from '@/store/preferences';
 import { ACCENT_IDS, ACCENTS, isAccentId } from '@/theme/accents';
 import { formatOklch } from '@/theme/color';
 import { isThemeMode } from '@/theme/theme';
@@ -134,7 +136,11 @@ function AccentPicker({ labelId }: { labelId: string }) {
   );
 }
 
+const FORECAST_VIEW_LABELS: Record<ForecastView, string> = { hourly: 'Hourly', daily: '7 days' };
+
 export function SettingsPage() {
+  const forecastView = usePreferences((state) => state.forecastView);
+  const setForecastView = usePreferences((state) => state.setForecastView);
   const themeMode = usePreferences((state) => state.themeMode);
   const setThemeMode = usePreferences((state) => state.setThemeMode);
   const resetPreferences = usePreferences((state) => state.resetPreferences);
@@ -142,6 +148,7 @@ export function SettingsPage() {
   return (
     <div className="mx-auto flex max-w-3xl flex-col gap-6">
       <div>
+        <PageTitle title="Settings" />
         <h1 className="text-2xl font-semibold tracking-tight">Settings</h1>
         <p className="text-sm text-muted-foreground">
           Preferences are stored in this browser only.
@@ -225,11 +232,48 @@ export function SettingsPage() {
         </CardContent>
       </Card>
 
-      <div className="flex justify-end">
+      <Card>
+        <CardHeader>
+          <CardTitle>Forecast</CardTitle>
+          <CardDescription>How the dashboard forecast opens.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <SettingRow
+            id="setting-forecast-view"
+            label="Preferred forecast view"
+            description="You can still switch on the dashboard; the last choice is remembered."
+          >
+            <ToggleGroup
+              type="single"
+              variant="outline"
+              spacing={0}
+              value={forecastView}
+              aria-labelledby="setting-forecast-view"
+              onValueChange={(value) => {
+                const view = FORECAST_VIEWS.find((option) => option === value);
+                if (view) setForecastView(view);
+              }}
+            >
+              {FORECAST_VIEWS.map((view) => (
+                <ToggleGroupItem key={view} value={view} className={cn(SELECTED_ITEM, 'px-3')}>
+                  {FORECAST_VIEW_LABELS[view]}
+                </ToggleGroupItem>
+              ))}
+            </ToggleGroup>
+          </SettingRow>
+        </CardContent>
+      </Card>
+
+      <PlacesSettings />
+
+      <div className="flex flex-col items-end gap-1">
         <Button variant="outline" onClick={resetPreferences}>
           <RotateCcw aria-hidden />
           Reset to defaults
         </Button>
+        <p className="text-xs text-muted-foreground">
+          Resets appearance, units, forecast view and the default location. Saved places are kept.
+        </p>
       </div>
     </div>
   );

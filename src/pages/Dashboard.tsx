@@ -1,7 +1,9 @@
 import { LocateFixed, MapPin, Search } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { toast } from 'sonner';
 
 import { EmptyState } from '@/components/common/EmptyState';
+import { PageTitle } from '@/components/common/PageTitle';
 import { InsightsSection } from '@/components/insights/InsightsSection';
 import { SectionError } from '@/components/common/SectionError';
 import { SectionErrorBoundary } from '@/components/common/SectionErrorBoundary';
@@ -63,20 +65,29 @@ export function DashboardPage() {
   const forecastQuery = useForecast(location);
   const ensembleQuery = useEnsemble(location, forecastQuery.data !== undefined);
   const ensemble = ensembleQuery.data ?? null;
+  const title = location
+    ? `${isResolvingName ? 'Finding place' : location.name} weather`
+    : undefined;
+  const page = (content: ReactNode) => (
+    <>
+      <PageTitle title={title} />
+      {content}
+    </>
+  );
 
   if (!location) {
-    return (
+    return page(
       <div className="flex flex-col gap-6">
         <h1 className="sr-only">Dashboard</h1>
         <NoLocation />
-      </div>
+      </div>,
     );
   }
 
   const { data: forecast, error, isPending, isFetching, refetch } = forecastQuery;
 
   if (isPending) {
-    return (
+    return page(
       <div className="flex flex-col gap-4" aria-live="polite">
         <span className="sr-only">Loading the forecast for {location.name}</span>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
@@ -84,18 +95,18 @@ export function DashboardPage() {
           <MetricsGridSkeleton />
         </div>
         <ForecastSectionSkeleton />
-      </div>
+      </div>,
     );
   }
 
   if (!forecast) {
-    return (
+    return page(
       <SectionError
         error={error}
         subject="The forecast service"
         onRetry={() => void refetch()}
         isRetrying={isFetching}
-      />
+      />,
     );
   }
 
@@ -103,7 +114,7 @@ export function DashboardPage() {
   const isStale =
     forecastQuery.isRefetchError || (now - forecast.meta.fetchedAt > STALE_AFTER_MS && !isFetching);
 
-  return (
+  return page(
     <div className="flex flex-col gap-4">
       <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <SectionErrorBoundary name="Current weather" resetKey={location.id}>
@@ -130,6 +141,6 @@ export function DashboardPage() {
       <SectionErrorBoundary name="The forecast" resetKey={location.id}>
         <ForecastSection forecast={forecast} ensemble={ensemble} now={now} />
       </SectionErrorBoundary>
-    </div>
+    </div>,
   );
 }

@@ -218,3 +218,10 @@
     transition-delay: 0s !important;
   }
 }
+
+/* Map attribution links must be distinguishable without relying on colour (WCAG 1.4.1).
+   Scoped under .maplibregl-map to outrank MapLibre's own rule, which loads later. */
+.maplibregl-map .maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}

@@ -6,12 +6,14 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useFormatters } from '@/hooks/useFormatters';
 import type { Forecast, GeoLocation } from '@/types/domain';
 import { formatCoordinates } from '@/utils/coordinates';
+import { placeDetail as describePlace } from '@/utils/places';
 import { joinValue } from '@/utils/format';
 import { todaySummary } from '@/utils/forecast';
 import { formatTime } from '@/utils/time';
 import { describeWeatherCode } from '@/utils/weatherCodes';
 
 import { DataStamp } from './DataStamp';
+import { PlaceActions } from './PlaceActions';
 import { Unavailable } from './Unavailable';
 import { WeatherIcon } from './WeatherIcon';
 
@@ -38,7 +40,7 @@ export function CurrentWeatherCard({
   const feelsLike = format.temperature(current?.apparentTemperature ?? null);
   const high = format.temperature(today?.temperatureMax ?? null);
   const low = format.temperature(today?.temperatureMin ?? null);
-  const placeDetail = [location.region, location.country].filter(Boolean).join(', ');
+  const placeDetail = describePlace(location);
 
   return (
     <Card className="relative overflow-hidden">
@@ -56,13 +58,15 @@ export function CurrentWeatherCard({
               </span>
             </p>
           </div>
-          <Badge
-            variant="secondary"
-            className="shrink-0"
-            title="Open-Meteo current values are model estimates for the last 15 minutes, not station measurements."
-          >
-            Now · model estimate
-          </Badge>
+          <div className="flex shrink-0 flex-col items-end gap-1">
+            <PlaceActions location={location} isDisabled={isResolvingName} />
+            <Badge
+              variant="secondary"
+              title="Open-Meteo current values are model estimates for the last 15 minutes, not station measurements."
+            >
+              Now · model estimate
+            </Badge>
+          </div>
         </div>
 
         {current ? (

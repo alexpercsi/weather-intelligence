@@ -38,9 +38,11 @@ export function HourlyForecast({ forecast, now }: HourlyForecastProps) {
 
   return (
     <div className="flex flex-col gap-3">
+      {/* Focusable so keyboard users can scroll the strip with the arrow keys. */}
       <ol
         aria-label={`Next ${hours.length} hours`}
-        className="-mx-1 flex snap-x snap-mandatory gap-1.5 overflow-x-auto px-1 pb-2 [scrollbar-width:thin]"
+        tabIndex={0}
+        className="-mx-1 flex snap-x snap-mandatory gap-1.5 overflow-x-auto rounded-xl px-1 pb-2 outline-none [scrollbar-width:thin] focus-visible:ring-2 focus-visible:ring-ring"
       >
         {hours.map((hour, index) => {
           const previous = hours[index - 1];
@@ -69,11 +71,13 @@ export function HourlyForecast({ forecast, now }: HourlyForecastProps) {
               <span className="font-semibold tabular-nums">
                 {temperature ? joinValue(temperature) : <Unavailable short="–" />}
               </span>
-              <span
-                className="flex items-center gap-0.5 text-[11px] tabular-nums"
-                style={{ color: 'var(--wx-precip-probability)' }}
-              >
-                <Droplet aria-hidden className="size-3" />
+              <span className="flex items-center gap-0.5 text-[11px] text-foreground tabular-nums">
+                {/* The data colour tints the icon only; small text needs body-text contrast. */}
+                <Droplet
+                  aria-hidden
+                  className="size-3"
+                  style={{ color: 'var(--wx-precip-probability)' }}
+                />
                 {hour.precipitationProbability !== null
                   ? `${Math.round(hour.precipitationProbability)}%`
                   : '–'}
@@ -120,7 +124,13 @@ function HourlyTable({ id, forecast, now }: HourlyForecastProps & { id: string }
     value ? joinValue(value) : <Unavailable short="–" />;
 
   return (
-    <div id={id} className="max-h-[28rem] overflow-auto rounded-xl border">
+    <div
+      id={id}
+      role="region"
+      aria-label="Hourly forecast details"
+      tabIndex={0}
+      className="max-h-[28rem] overflow-auto rounded-xl border outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
       <table className="w-full min-w-[52rem] text-sm tabular-nums">
         <caption className="sr-only">
           Hourly forecast details for the next {hours.length} hours
